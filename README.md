@@ -129,7 +129,7 @@ Google bills search grounding per search query on Gemini 3 models. One run per c
 - **Tests**: `npm test` runs the planner unit tests.
 
 ## Stack
-Next.js 16 (App Router, server actions) · Postgres (Supabase) via `postgres` · Gemini REST API · Gmail SMTP / Resend · GitHub Actions cron · Tailwind 4.
+Next.js 16 (App Router, server actions) · Postgres (Supabase) via `pg` · Gemini REST API · Gmail SMTP / Resend · GitHub Actions cron · Tailwind 4.
 
 Credits: the DSA spine is the [60-Day Placement Sprint](https://perryvegehan.github.io/PWP_2_Months/) by Padho with Pratyush. Watch his videos on YouTube. This app only links to them.
 # Friday

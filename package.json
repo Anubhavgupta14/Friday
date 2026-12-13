@@ -15,6 +15,7 @@
   "dependencies": {
     "next": "16.5.1",
     "nodemailer": "^8.0.0",
+    "pg": "^8.23.1",
     "postgres": "^3.4.10",
     "react": "19.3.1",
     "react-dom": "19.3.1"
@@ -23,6 +24,7 @@
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.20.7",
     "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "tailwindcss": "^4.3.5",
