@@ -42,11 +42,17 @@ export async function POST(req: Request) {
   turns[first] = { role: "user", text: `${buildFirstTurn(target.ctx)}\n\n${turns[first].text}` };
 
   try {
-    const { text } = await generate({ system: systemPrompt(st.settings), turns, timeoutMs: 55_000 });
+    // Main model gets 40s; if it's slow or overloaded, the fast fallback model gets 15s (fits maxDuration 60).
+    const { text } = await generate({ system: systemPrompt(st.settings), turns, timeoutMs: 40_000, fallbackMs: 15_000 });
     await sql`insert into tutor_messages (thread, role, content, mode, level) values (${target.thread}, 'user', ${message}, ${mode}, ${level})`;
     await sql`insert into tutor_messages (thread, role, content, mode) values (${target.thread}, 'model', ${text}, ${mode})`;
     return NextResponse.json({ reply: text, mode, level, userMessage: message });
   } catch (e) {
-    return NextResponse.json({ error: (e as Error).message }, { status: 502 });
+    const err = e as Error;
+    const timedOut = err.name === "TimeoutError" || err.name === "AbortError";
+    return NextResponse.json(
+      { error: timedOut ? "Gemini is responding slowly right now. Please try again in a minute." : err.message },
+      { status: timedOut ? 504 : 502 },
+    );
   }
 }

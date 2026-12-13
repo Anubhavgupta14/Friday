@@ -18,12 +18,32 @@ export function geminiModel(): string {
   return process.env.GEMINI_MODEL || "gemini-3.8-flash";
 }
 
+/** Fast model used when the main one times out or is overloaded (see `fallbackMs`). */
+export function geminiFallbackModel(): string {
+  return process.env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite";
+}
+
+class GeminiHttpError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
+/** Worth retrying on another model: timed out, rate-limited, or a server-side failure. */
+function retryable(e: unknown): boolean {
+  if (e instanceof GeminiHttpError) return e.status === 429 || e.status >= 500;
+  const name = (e as Error)?.name;
+  return name === "TimeoutError" || name === "AbortError";
+}
+
 export async function generate(opts: {
   system: string;
   turns: ChatTurn[];
   search?: boolean;
   json?: boolean;
   timeoutMs?: number;
+  /** If set, retry once on the fallback model with this budget when the main model times out or is overloaded. */
+  fallbackMs?: number;
 }): Promise<GeminiResult> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("GEMINI_API_KEY is not set.");
@@ -40,17 +60,29 @@ export async function generate(opts: {
   if (opts.search) body.tools = [{ google_search: {} }];
   else if (opts.json) body.generationConfig = { responseMimeType: "application/json" };
 
-  const res = await fetch(`${API}/${encodeURIComponent(geminiModel())}:generateContent`, {
+  const main = geminiModel();
+  try {
+    return await callModel(main, body, key, opts.timeoutMs ?? 55_000);
+  } catch (e) {
+    const fallback = geminiFallbackModel();
+    if (!opts.fallbackMs || fallback === main || !retryable(e)) throw e;
+    console.warn(`[gemini] ${main} failed (${(e as Error).message}); retrying on ${fallback}`);
+    return await callModel(fallback, body, key, opts.fallbackMs);
+  }
+}
+
+async function callModel(model: string, body: Record<string, unknown>, key: string, timeoutMs: number): Promise<GeminiResult> {
+  const res = await fetch(`${API}/${encodeURIComponent(model)}:generateContent`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": key },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(opts.timeoutMs ?? 55_000),
+    signal: AbortSignal.timeout(timeoutMs),
     cache: "no-store",
   });
   const data = (await res.json().catch(() => ({}))) as Record<string, any>;
   if (!res.ok) {
     const msg = data?.error?.message ?? `HTTP ${res.status}`;
-    throw new Error(`Gemini error: ${msg}`);
+    throw new GeminiHttpError(`Gemini error: ${msg}`, res.status);
   }
   const cand = data?.candidates?.[0];
   const parts: any[] = cand?.content?.parts ?? [];
