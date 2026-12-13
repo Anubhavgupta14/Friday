@@ -1,0 +1,32 @@
+{
+  "name": "google-prep",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI-powered, adaptive Google interview prep dashboard: DSA (Pratyush's 60-day sheet + Google gap pack), system design, revision, Gemini hint tutor, hot questions, and partner accountability emails.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "db:setup": "tsx scripts/setup-db.ts",
+    "syllabus:md": "tsx scripts/gen-syllabus-md.ts"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "nodemailer": "^8.0.0",
+    "postgres": "^3.4.10",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.20.7",
+    "@types/nodemailer": "^8.0.2",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}

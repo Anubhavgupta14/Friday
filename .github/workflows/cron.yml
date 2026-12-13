@@ -1,0 +1,68 @@
+# Calls the app's cron endpoints on a schedule (replaces Vercel Cron).
+#
+# Repo → Settings → Secrets and variables → Actions:
+#   Secret    CRON_SECRET  same value as CRON_SECRET in Vercel
+#   Variable  APP_URL      e.g. https://your-app.vercel.app  (no trailing slash)
+#
+# GitHub runs schedules in UTC, only from the default branch, and often a few
+# minutes late. On public repos it pauses them after 60 days with no commits.
+name: Cron
+
+on:
+  schedule:
+    - cron: "30 23 * * *" # hot      ~5:00 am IST
+    - cron: "30 1 * * *"  # morning  ~7:00 am IST
+    - cron: "0 16 * * *"  # night    ~9:30 pm IST
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Job to run
+        type: choice
+        options: [hot, morning, night]
+        default: morning
+
+permissions: {}
+
+concurrency:
+  group: cron-${{ github.event.schedule || inputs.job }}
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Pick job
+        id: pick
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+          INPUT_JOB: ${{ inputs.job }}
+        run: |
+          case "$SCHEDULE" in
+            "30 23 * * *") job=hot ;;
+            "30 1 * * *")  job=morning ;;
+            "0 16 * * *")  job=night ;;
+            "")            job="$INPUT_JOB" ;;
+            *) echo "::error::Unknown schedule '$SCHEDULE'"; exit 1 ;;
+          esac
+          echo "job=$job" >> "$GITHUB_OUTPUT"
+          echo "Running /api/cron/$job"
+
+      - name: Call /api/cron/${{ steps.pick.outputs.job }}
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          JOB: ${{ steps.pick.outputs.job }}
+        run: |
+          if [ -z "$APP_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "::error::Set the APP_URL variable and CRON_SECRET secret in repo settings."
+            exit 1
+          fi
+          # Emails are send-once per day in the app, so retrying is safe.
+          curl --silent --show-error --fail-with-body \
+            --retry 3 --retry-delay 20 --retry-all-errors \
+            --max-time 90 \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "${APP_URL%/}/api/cron/$JOB" | tee response.json
+          echo
+          grep -q '"ok":true' response.json || { echo "::error::Job did not report ok"; exit 1; }
