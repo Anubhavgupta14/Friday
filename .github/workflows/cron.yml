@@ -59,11 +59,27 @@ jobs:
             [ -z "$CRON_SECRET" ] && echo "::error::CRON_SECRET secret is empty: add it under Settings → Secrets and variables → Actions."
             exit 1
           fi
+          url="${APP_URL%/}/api/cron/$JOB"
           # Emails are send-once per day in the app, so retrying is safe.
-          curl --silent --show-error --fail-with-body \
+          # No -L: curl drops the Authorization header on cross-host redirects.
+          read -r status location < <(curl --silent --show-error \
             --retry 3 --retry-delay 20 --retry-all-errors \
             --max-time 90 \
             -H "Authorization: Bearer $CRON_SECRET" \
-            "${APP_URL%/}/api/cron/$JOB" | tee response.json
-          echo
-          grep -q '"ok":true' response.json || { echo "::error::Job did not report ok"; exit 1; }
+            -o response.json -w '%{http_code} %{redirect_url}' \
+            "$url") || true
+          echo "HTTP ${status:-none}"
+          cat response.json 2>/dev/null; echo
+
+          case "$status" in
+            3??)
+              echo "::error::APP_URL redirects to: ${location:-unknown}. Set APP_URL to the final https:// production address (e.g. https://<project>.vercel.app), not an http://, www/apex, or per-deployment URL."
+              exit 1 ;;
+            401)
+              echo "::error::401 from the app: CRON_SECRET in GitHub does not match CRON_SECRET in Vercel (or Vercel Deployment Protection is on for this URL)."
+              exit 1 ;;
+            404)
+              echo "::error::404: APP_URL does not point at this app's deployment."
+              exit 1 ;;
+          esac
+          grep -q '"ok":true' response.json || { echo "::error::Job did not report ok (HTTP ${status:-none})"; exit 1; }
