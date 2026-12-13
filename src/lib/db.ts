@@ -52,8 +52,9 @@ export function db(): Sql {
   const local = /@(localhost|127\.0\.0\.1)[:/]/.test(url) || process.env.DATABASE_SSL === "disable";
   const pool = new pg.Pool({
     connectionString: url,
-    // Serverless: many short-lived instances, so keep one connection each (the pooler multiplexes).
-    max: process.env.VERCEL ? 1 : 5,
+    // Serverless: many short-lived instances, so keep the pool small (Supabase's transaction pooler
+    // on port 6543 multiplexes them). >1 lets a page's parallel queries actually run in parallel.
+    max: process.env.VERCEL ? 3 : 5,
     idleTimeoutMillis: 20_000,
     connectionTimeoutMillis: 15_000,
     // Fail a stuck query instead of hanging the request forever.

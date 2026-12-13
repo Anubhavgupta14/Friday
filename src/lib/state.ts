@@ -162,24 +162,40 @@ export async function markDone(taskId: string, date: string, confidence?: 1 | 2 
     await sql`update reviews set done_date = ${date} where id = ${taskId} and done_date is null`;
     return;
   }
-  const st = await loadState();
-  const task = st.byId.get(taskId);
+  const task = await findTask(taskId);
   if (!task) throw new Error(`Unknown task ${taskId}`);
+  const reschedule = task.kind === "problem" && !!confidence;
+  const revs = reschedule ? reviewsFor(task, date, confidence!) : [];
+  const revRows = revs.map((r) => ({ id: r.id, task_id: r.taskId, stage: r.stage, due_date: r.dueDate, est_min: r.estMin }));
+  // One round trip: record the completion and (for problems) reschedule its revisions.
+  // Pending revisions not in the new schedule are dropped; the new ones are upserted.
   await sql`
-    insert into task_done (task_id, done_date, confidence, skipped, est_min)
-    values (${taskId}, ${date}, ${confidence ?? null}, false, ${task.estMin})
-    on conflict (task_id) do update set done_date = excluded.done_date, confidence = excluded.confidence,
-      skipped = false, est_min = excluded.est_min, done_at = now()`;
-  if (task.kind === "problem" && confidence) {
-    const revs = reviewsFor(task, date, confidence);
-    await sql`delete from reviews where task_id = ${taskId} and done_date is null`;
-    for (const r of revs) {
-      await sql`
-        insert into reviews (id, task_id, stage, due_date, est_min)
-        values (${r.id}, ${r.taskId}, ${r.stage}, ${r.dueDate}, ${r.estMin})
-        on conflict (id) do update set due_date = excluded.due_date, done_date = null`;
-    }
-  }
+    with done as (
+      insert into task_done (task_id, done_date, confidence, skipped, est_min)
+      values (${taskId}, ${date}, ${confidence ?? null}, false, ${task.estMin})
+      on conflict (task_id) do update set done_date = excluded.done_date, confidence = excluded.confidence,
+        skipped = false, est_min = excluded.est_min, done_at = now()
+    ),
+    revs as (
+      select * from jsonb_to_recordset(${db().json(revRows)}::jsonb)
+        as r(id text, task_id text, stage int, due_date date, est_min int)
+    ),
+    cleared as (
+      delete from reviews
+      where ${reschedule}::boolean and task_id = ${taskId} and done_date is null
+        and id not in (select id from revs)
+    )
+    insert into reviews (id, task_id, stage, due_date, est_min)
+    select id, task_id, stage, due_date, est_min from revs
+    on conflict (id) do update set due_date = excluded.due_date, done_date = null`;
+}
+
+/** Look up one task without loading all progress: the syllabus is static, custom tasks need one query. */
+async function findTask(taskId: string): Promise<Task | undefined> {
+  const fromSheet = getSyllabus({ includeAiVideos: true }).byId.get(taskId);
+  if (fromSheet) return fromSheet;
+  const rows = await db()`select * from custom_tasks where id = ${taskId}`;
+  return rows[0] ? customToTask(rows[0]) : undefined;
 }
 
 export async function skipTask(taskId: string, date: string): Promise<void> {
@@ -194,8 +210,9 @@ export async function undoDone(id: string): Promise<void> {
     await sql`update reviews set done_date = null where id = ${id}`;
     return;
   }
-  await sql`delete from task_done where task_id = ${id}`;
-  await sql`delete from reviews where task_id = ${id} and done_date is null`;
+  await sql`
+    with undone as (delete from task_done where task_id = ${id})
+    delete from reviews where task_id = ${id} and done_date is null`;
 }
 
 /** Mark every task of sheet days 1..n as done (for progress made before using this app). */
