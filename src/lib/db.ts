@@ -14,7 +14,8 @@ export function db(): Sql {
   const local = /@(localhost|127\.0\.0\.1)[:/]/.test(url) || process.env.DATABASE_SSL === "disable";
   g.__gpSql = postgres(url, {
     prepare: false, // required for Supabase's transaction pooler (port 6543)
-    max: 5,
+    // Serverless: many short-lived instances, so keep one connection each (the pooler multiplexes).
+    max: process.env.VERCEL ? 1 : 5,
     idle_timeout: 20,
     connect_timeout: 15,
     onnotice: () => {},
