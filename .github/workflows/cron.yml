@@ -2,7 +2,7 @@
 #
 # Repo → Settings → Secrets and variables → Actions:
 #   Secret    CRON_SECRET  same value as CRON_SECRET in Vercel
-#   Variable  APP_URL      e.g. https://your-app.vercel.app  (no trailing slash)
+#   APP_URL                e.g. https://your-app.vercel.app (variable or secret)
 #
 # GitHub runs schedules in UTC, only from the default branch, and often a few
 # minutes late. On public repos it pauses them after 60 days with no commits.
@@ -50,12 +50,13 @@ jobs:
 
       - name: Call /api/cron/${{ steps.pick.outputs.job }}
         env:
-          APP_URL: ${{ vars.APP_URL }}
+          APP_URL: ${{ vars.APP_URL || secrets.APP_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
           JOB: ${{ steps.pick.outputs.job }}
         run: |
           if [ -z "$APP_URL" ] || [ -z "$CRON_SECRET" ]; then
-            echo "::error::Set the APP_URL variable and CRON_SECRET secret in repo settings."
+            [ -z "$APP_URL" ] && echo "::error::APP_URL is empty: add it under Settings → Secrets and variables → Actions."
+            [ -z "$CRON_SECRET" ] && echo "::error::CRON_SECRET secret is empty: add it under Settings → Secrets and variables → Actions."
             exit 1
           fi
           # Emails are send-once per day in the app, so retrying is safe.
