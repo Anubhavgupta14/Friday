@@ -1,6 +1,6 @@
 # Syllabus: Road to Google
 
-Generated from the app's data (`npm run syllabus:md`). Total required: **309.8h**, plus spaced revisions.
+Generated from the app's data (`npm run syllabus:md`). Total required: **331.1h**, plus spaced revisions.
 
 DSA spine: [60-Day Placement Sprint](https://perryvegehan.github.io/PWP_2_Months/) by Padho with Pratyush. The sheet's 30 AI-engineering videos are optional (off by default).
 
@@ -593,151 +593,300 @@ Pratyush's sheet in order. Google-only topics are slotted in right after the day
 
 ## 2. System design
 
-Concepts first, each classic design comes after the concepts it needs. Designs are split into a 45-min paper attempt and a compare-and-learn session. Low-level / design-coding items mirror Google's hybrid rounds. **72 items, 49.3h.**
+The spine is Gaurav Sen's [System Design Playlist](https://www.youtube.com/playlist?list=PLMCXHnjXnTnvo6alSjVkgxV-VH6EPyvoX), in his order (estimation comes early, his 5 tips come last). Each session adds reading on what the video skips and interview questions. Designs are a 45-min paper attempt, then a comparison. **122 items, 70.6h.**
 
-### System design · Concepts
+### Session 1 · Start here
 
-- [The 6-step interview framework](https://www.youtube.com/results?search_query=system%20design%20interview%20framework%20step%20by%20step) · 40 min
-- [Back-of-the-envelope estimation + latency numbers](https://www.youtube.com/results?search_query=back%20of%20the%20envelope%20estimation%20system%20design%20latency%20numbers) · 45 min
-- [Estimation drills: QPS, storage, bandwidth for WhatsApp, YouTube, Google Docs](https://www.youtube.com/results?search_query=system%20design%20capacity%20estimation%20examples) · 30 min
-- [Networking: DNS, TCP vs UDP, HTTP/1.1 → 2 → 3, TLS](https://www.youtube.com/results?search_query=dns%20tcp%20udp%20http2%20http3%20explained%20system%20design) · 45 min
-- [Real-time delivery: polling, long polling, WebSockets, SSE (and WebRTC)](https://www.youtube.com/results?search_query=long%20polling%20vs%20websockets%20vs%20server%20sent%20events) · 30 min
-- [API design: REST vs gRPC vs GraphQL, pagination, idempotency keys](https://www.youtube.com/results?search_query=api%20design%20rest%20grpc%20graphql%20pagination%20idempotency) · 45 min
-- [Load balancers, reverse proxies, API gateways (L4 vs L7)](https://www.youtube.com/results?search_query=load%20balancer%20l4%20vs%20l7%20reverse%20proxy%20api%20gateway) · 40 min
-- [Caching: cache-aside, write-through/back, eviction, CDN, stampedes](https://www.youtube.com/results?search_query=caching%20strategies%20cache%20aside%20write%20through%20cache%20stampede) · 50 min
+- [The 6-step interview framework](https://www.hellointerview.com/learn/system-design/in-a-hurry/delivery) · 40 min
+- [Gaurav Sen #1: System Design Primer: how to start with distributed systems](https://www.youtube.com/watch?v=SqcXvc3ZmRU) · 15 min
+- [Gaurav Sen #2: Horizontal vs. vertical scaling](https://www.youtube.com/watch?v=xpDnVSmNFX0) · 15 min
+- Interview questions: Scaling basics · 15 min
+  - Your single server hits 90% CPU. When would you scale up first, and when would you scale out?
+  - What has to change in an app before you can run 10 copies of it? Think sessions, uploaded files and cron jobs.
+  - What's the difference between a functional and a non-functional requirement? Give two of each for Instagram.
+  - Why does horizontal scaling make data consistency harder?
 
-### System design · Classic designs
+### Session 2 · Load balancing and consistent hashing
 
+- [Gaurav Sen #3: What is load balancing?](https://www.youtube.com/watch?v=K0Ta65OqQkY) · 20 min
+- [Gaurav Sen #4: What is consistent hashing and where is it used?](https://www.youtube.com/watch?v=zaRkONvyGr8) · 15 min
+- [Load balancers in practice: L4 vs L7, reverse proxies, API gateways](https://www.hellointerview.com/learn/system-design/deep-dives/api-gateway) · 30 min
+- Interview questions: Load balancing · 20 min
+  - With 4 cache servers and hash % N, you add a fifth. Roughly what share of keys move? What about with consistent hashing?
+  - What do virtual nodes fix on the hash ring?
+  - The load balancer is itself one machine. What happens when it dies?
+  - When do you need L7 routing instead of L4?
+  - WebSocket connections last for hours. Why is round robin a poor fit, and what would you use?
+
+### Session 3 · Queues, microservices and the network
+
+- [Gaurav Sen #5: What is a message queue and where is it used?](https://www.youtube.com/watch?v=oUJbuFMyBDk) · 15 min
+- [Gaurav Sen #6: Microservice architecture vs monolith](https://www.youtube.com/watch?v=qYhRvH9tJKw) · 15 min
+- [Networking: DNS, TCP vs UDP, HTTP/1.1 → 2 → 3, TLS](https://www.hellointerview.com/learn/system-design/core-concepts/networking-essentials) · 45 min
+- Interview questions: Queues and services · 20 min
+  - A user uploads a photo and you need 5 thumbnails. Why use a queue instead of doing it inside the request?
+  - A worker crashes halfway through a job. How does the job still get done, and could it run twice?
+  - You're a 4-person startup. Monolith or microservices? Defend it.
+  - Walk me through what happens from typing google.com to seeing the page.
+  - Service A calls B, which calls C. C becomes slow. What does the user see, and how do you contain it?
+
+### Session 4 · Sharding and caching
+
+- [Gaurav Sen #7: What is database sharding?](https://www.youtube.com/watch?v=5faMjKuB9bc) · 15 min
+- [Gaurav Sen #8: Caching in distributed systems](https://www.youtube.com/watch?v=zw7VwIlkPPc) · 20 min
+- [Partitioning: range vs hash, choosing a shard key, hot keys](https://www.hellointerview.com/learn/system-design/core-concepts/sharding) · 35 min
+- [Caching deeper: cache-aside, invalidation, eviction, stampedes](https://www.youtube.com/watch?v=U3RkDLtS7uY) · 40 min
+- Interview questions: Sharding and caching · 20 min
+  - You shard a chat app's messages. Would you shard by user id or chat id? What does each make slow?
+  - One celebrity's key gets 100x the traffic of any other. Give two fixes.
+  - A popular cache key expires and 10,000 requests hit the database at once. How do you prevent it?
+  - Your cache shows an old price for 5 minutes. When is that fine, and when isn't it?
+  - How do you add a shard without downtime?
+
+### Session 5 · Failure, CDNs and staying up
+
+- [Gaurav Sen #9: How to avoid a single point of failure](https://www.youtube.com/watch?v=-BOysyYErLY) · 10 min
+- [Gaurav Sen #10: What is a CDN?](https://www.youtube.com/watch?v=b4_6thkYZXs) · 10 min
+- [Reliability: timeouts, retries + jitter, circuit breakers, SLIs/SLOs](https://www.youtube.com/watch?v=xrizarXJgC8) · 45 min
+- Interview questions: Failure handling · 20 min
+  - Name every single point of failure in: client → load balancer → app server → Postgres. Fix each one.
+  - Why can retries take down a service that was about to recover? What do backoff and jitter change?
+  - What does 99.9% availability allow in downtime per month?
+  - What does a circuit breaker do that a timeout doesn't?
+  - You shipped a broken logo to the CDN with a one-year TTL. What now?
+
+### Session 6 · Pub/sub and event-driven systems
+
+- [Gaurav Sen #11: What is the publisher-subscriber model?](https://www.youtube.com/watch?v=FMhbR_kQeHw) · 20 min
+- [Gaurav Sen #12: What's an event-driven system?](https://www.youtube.com/watch?v=rJHTK2TfZ1I) · 25 min
+- [Kafka in depth: partitions, consumer groups, delivery guarantees, DLQs](https://www.youtube.com/watch?v=hNDjd9I_VGA) · 45 min
+- Interview questions: Events and streams · 20 min
+  - How is a message queue different from pub/sub? When does Kafka act like each?
+  - Two consumers in the same group read one topic with 3 partitions. Who gets what? What if you add 5 more consumers?
+  - Your consumer charges a card, then crashes before committing its offset. What happens, and how do you make it safe?
+  - You need messages in order per user but not globally. How?
+  - Give one flow where you would refuse to use events, and say why.
+
+### Session 7 · Databases
+
+- [Gaurav Sen #13: Introduction to NoSQL databases (Cassandra)](https://www.youtube.com/watch?v=xQnIN9bW0og) · 40 min
+- [Databases: SQL vs NoSQL, B-tree indexes, transactions and isolation levels](https://www.hellointerview.com/learn/system-design/core-concepts/data-modeling) · 50 min
+- Interview questions: Choosing a database · 20 min
+  - Pick a database for: a banking ledger, chat messages, a product catalogue, session data. One reason each.
+  - "NoSQL scales better than SQL." What's wrong with that sentence?
+  - Why does adding an index speed up reads but slow down writes?
+  - Two users buy the last item at the same moment. Which isolation level or lock prevents overselling?
+  - With N=3 replicas, what do W=2 and R=2 give you?
+
+### Session 8 · APIs and real-time
+
+- [Gaurav Sen #14: What is an API and how do you design it?](https://www.youtube.com/watch?v=_YlYuNMTCc8) · 25 min
+- [API design: REST vs gRPC vs GraphQL, pagination, idempotency keys](https://www.youtube.com/watch?v=FqljO9B5grM) · 40 min
+- [Real-time delivery: polling, long polling, WebSockets, SSE (and WebRTC)](https://www.hellointerview.com/learn/system-design/core-concepts/networking-essentials) · 30 min
+- Interview questions: APIs and real-time · 20 min
+  - Write the endpoints for a Twitter clone: post, follow, get feed. Include the pagination parameters.
+  - Why does offset pagination show duplicates in a live feed?
+  - The client's payment request times out. It doesn't know if it worked. How does your API make a retry safe?
+  - Live cricket score: polling, SSE or WebSocket? What about a multiplayer game?
+  - When would you choose gRPC over REST?
+
+### Session 9 · Estimation
+
+- [Gaurav Sen #19: Capacity planning: how much data does YouTube store daily?](https://www.youtube.com/watch?v=0myM0k1mjZw) · 20 min
+- [Back-of-the-envelope estimation + latency numbers](https://bytebytego.com/courses/system-design-interview/back-of-the-envelope-estimation) · 35 min
+- [Estimation drills: QPS, storage, bandwidth for WhatsApp, YouTube, Google Docs](https://github.com/donnemartin/system-design-primer#appendix) · 30 min
+
+### Session 10 · First full design: URL shortener
+
+- [Unique IDs at scale: UUID, Snowflake, ticket servers](https://en.wikipedia.org/wiki/Snowflake_ID) · 25 min
 - Design URL shortener (bit.ly): attempt on paper (45 min timer) · 45 min
-- [Design URL shortener (bit.ly): compare with a reference, then write 5 lessons](https://www.youtube.com/results?search_query=system%20design%20url%20shortener) · 40 min · _after `sd-url-shortener-a`_
+- [Design URL shortener (bit.ly): compare with a reference, then write 5 lessons](https://www.hellointerview.com/learn/system-design/problem-breakdowns/bitly) · 40 min · _after `sd-url-shortener-a`_
 
-### System design · Concepts
+### Session 11 · Rate limiter
 
-- [Databases: SQL vs NoSQL, B-tree vs LSM indexes, isolation levels](https://www.youtube.com/results?search_query=sql%20vs%20nosql%20b%20tree%20vs%20lsm%20tree%20isolation%20levels) · 55 min
-- [Replication: leader-follower, multi-leader, leaderless quorums](https://www.youtube.com/results?search_query=database%20replication%20leader%20follower%20quorum%20explained) · 45 min
-- [Partitioning: range vs hash, consistent hashing, hot keys](https://www.youtube.com/results?search_query=database%20sharding%20consistent%20hashing%20hot%20keys) · 45 min
-- [CAP, PACELC and consistency models](https://www.youtube.com/results?search_query=cap%20theorem%20pacelc%20consistency%20models%20explained) · 35 min
-- [Rate limiting algorithms: token bucket, leaky bucket, sliding window](https://www.youtube.com/results?search_query=rate%20limiting%20algorithms%20token%20bucket%20sliding%20window) · 35 min
-
-### System design · Classic designs
-
+- [Rate limiting algorithms: token bucket, leaky bucket, sliding window](https://stripe.com/blog/rate-limiters) · 35 min
 - Design Distributed rate limiter: attempt on paper (45 min timer) · 45 min
-- [Design Distributed rate limiter: compare with a reference, then write 5 lessons](https://www.youtube.com/results?search_query=system%20design%20distributed%20rate%20limiter) · 40 min · _after `sd-rate-limiter-a`_
-- Design Distributed key-value store: attempt on paper (45 min timer) · 45 min
-- [Design Distributed key-value store: compare with a reference, then write 5 lessons](https://www.youtube.com/results?search_query=system%20design%20distributed%20key%20value%20store) · 40 min · _after `sd-kv-store-a`_
+- [Design Distributed rate limiter: compare with a reference, then write 5 lessons](https://www.hellointerview.com/learn/system-design/problem-breakdowns/distributed-rate-limiter) · 40 min · _after `sd-rate-limiter-a`_
 
-### System design · Low-level & design-coding
+### Session 12 · Tinder
 
-- LLD approach: entities → classes → interfaces → SOLID · 40 min
-- Code it: log stream with duplicate suppression in a time window (reported in a 2026 Google L4 loop) · 45 min
+- [Object storage, chunked uploads, presigned URLs](https://www.hellointerview.com/learn/system-design/problem-breakdowns/dropbox) · 25 min
+- Design Tinder: attempt on paper (45 min timer) · 45 min
+- [Gaurav Sen #15: Tinder as a microservice architecture](https://www.youtube.com/watch?v=tndzLznxq40) · 50 min · _after `sd-tinder-a`_
+- Interview questions: Tinder follow-ups · 15 min
+  - Where do you store profile images, and why not in the database?
+  - Two people swipe right on each other in the same second. How do you make sure exactly one match is created?
+  - How do you avoid showing someone a profile they've already swiped on?
+  - Recommendations are by distance. What index makes "within 10 km" fast?
 
-### System design · Concepts
+### Session 13 · Instagram and news feed
 
-- [Queues & streams: Kafka, pub/sub, delivery guarantees, DLQs](https://www.youtube.com/results?search_query=kafka%20vs%20rabbitmq%20pub%20sub%20at%20least%20once%20exactly%20once) · 50 min
-- [Unique IDs at scale: UUID, Snowflake, ticket servers](https://www.youtube.com/results?search_query=snowflake%20id%20generator%20system%20design) · 25 min
-- [Object storage, chunked uploads, presigned URLs](https://www.youtube.com/results?search_query=object%20storage%20presigned%20url%20chunked%20upload%20system%20design) · 25 min
+- Design News feed / timeline (Instagram, Twitter): attempt on paper (45 min timer) · 45 min
+- [Design News feed / timeline (Instagram, Twitter): compare with a reference, then write 5 lessons](https://www.hellointerview.com/learn/system-design/problem-breakdowns/fb-news-feed) · 30 min · _after `sd-news-feed-a`_
+- [Gaurav Sen #16: Designing Instagram: news feed](https://www.youtube.com/watch?v=QmX2NPkJTKg) · 35 min · _after `sd-news-feed-a`_
+- Interview questions: Feed follow-ups · 15 min
+  - Fan-out on write or on read? Give the numbers that would make you switch.
+  - A user unfollows someone. How soon must those posts leave the feed, and how?
+  - How would you design likes on a post that gets 1M likes in a minute?
+  - The feed cache is lost. How do you rebuild it without melting the database?
 
-### System design · Classic designs
-
-- Design Notification system (push, SMS, email): attempt on paper (45 min timer) · 45 min
-- [Design Notification system (push, SMS, email): compare with a reference, then write 5 lessons](https://www.youtube.com/results?search_query=system%20design%20notification%20system) · 40 min · _after `sd-notification-a`_
-- Design News feed / timeline (Twitter): attempt on paper (45 min timer) · 45 min
-- [Design News feed / timeline (Twitter): compare with a reference, then write 5 lessons](https://www.youtube.com/results?search_query=system%20design%20news%20feed%20twitter%20timeline) · 40 min · _after `sd-news-feed-a`_
-
-### System design · Low-level & design-coding
-
-- LLD: Parking lot · 50 min
-
-### System design · Classic designs
+### Session 14 · WhatsApp
 
 - Design Chat system (WhatsApp): attempt on paper (45 min timer) · 45 min
-- [Design Chat system (WhatsApp): compare with a reference, then write 5 lessons](https://www.youtube.com/results?search_query=system%20design%20whatsapp%20chat) · 40 min · _after `sd-chat-a`_
+- [Design Chat system (WhatsApp): compare with a reference, then write 5 lessons](https://www.hellointerview.com/learn/system-design/problem-breakdowns/whatsapp) · 35 min · _after `sd-chat-a`_
+- [Gaurav Sen #17: WhatsApp system design](https://www.youtube.com/watch?v=vvhC64hQZMk) · 35 min · _after `sd-chat-a`_
+- Interview questions: Chat follow-ups · 15 min
+  - User B is offline. Trace a message from A until B's blue ticks appear.
+  - Messages arrive out of order. How does the client show them correctly?
+  - Why do group chats have a member limit? What changes at 100,000 members?
+  - A gateway holding 1M connections restarts. What happens next?
+- Mock system design interview #1: the tutor picks the question (45 min) · 50 min
 
-### System design · Concepts
+### Session 15 · Low-level design 1
 
-- [Search: inverted indexes, ranking basics, Elasticsearch](https://www.youtube.com/results?search_query=inverted%20index%20elasticsearch%20explained%20system%20design) · 35 min
+- [LLD approach: entities → classes → interfaces → SOLID](https://www.hellointerview.com/learn/low-level-design/in-a-hurry/delivery) · 40 min
+- Code it: log stream with duplicate suppression in a time window (reported in a 2026 Google L4 loop) · 45 min
+- [LLD: Parking lot](https://github.com/ashishps1/awesome-low-level-design/blob/main/problems/parking-lot.md) · 50 min
 
-### System design · Classic designs
+### Session 16 · Netflix and YouTube
 
-- Design Search autocomplete / typeahead (Google Search): attempt on paper (45 min timer) · 45 min
-- [Design Search autocomplete / typeahead (Google Search): compare with a reference, then write 5 lessons](https://www.youtube.com/results?search_query=system%20design%20typeahead%20autocomplete) · 40 min · _after `sd-autocomplete-a`_
+- Design Video streaming (YouTube): attempt on paper (45 min timer) · 45 min
+- [Design Video streaming (YouTube): compare with a reference, then write 5 lessons](https://www.hellointerview.com/learn/system-design/problem-breakdowns/youtube) · 35 min · _after `sd-video-a`_
+- [Gaurav Sen #18: How Netflix onboards new content: video processing at scale](https://www.youtube.com/watch?v=x9Hrn0oNmJM) · 15 min · _after `sd-video-a`_
+- Interview questions: Video follow-ups · 15 min
+  - Why split a video into chunks before transcoding?
+  - What does adaptive bitrate streaming actually switch, and who decides?
+  - A new season drops at midnight. How do you prepare the CDN?
+  - Count views for a video getting 50,000 plays a second. Exact or approximate?
 
-### System design · Low-level & design-coding
+### Session 17 · How databases scale writes
 
+- [Gaurav Sen #20: How databases scale writes: the power of the log](https://www.youtube.com/watch?v=_5vrfuwhvlQ) · 25 min
+- [Bloom filters: what they can and can't tell you](https://www.youtube.com/watch?v=bgzUdBVr5tE) · 40 min
+- Design Distributed key-value store: attempt on paper (45 min timer) · 45 min
+- [Design Distributed key-value store: compare with a reference, then write 5 lessons](https://www.youtube.com/watch?v=cU01EnyBwQI) · 45 min · _after `sd-kv-store-a`_
+- Interview questions: Storage engines · 20 min
+  - B+ tree or LSM tree: which for a write-heavy metrics store, and why?
+  - Why does an LSM read sometimes check several files? What makes it faster?
+  - What does compaction cost you, and what happens if it falls behind?
+  - A Bloom filter says "yes". What do you know? What if it says "no"?
+
+### Session 18 · Replication and consensus
+
+- [Gaurav Sen #21: Distributed consensus and data replication strategies](https://www.youtube.com/watch?v=GeGxgmPTe4c) · 25 min
+- [Replication: leader-follower, multi-leader, leaderless quorums](https://www.hellointerview.com/learn/system-design/deep-dives/cassandra) · 35 min
+- [Coordination: leader election, Raft intuition, distributed locks, leases](https://raft.github.io/) · 50 min
+- Interview questions: Replication and consensus · 20 min
+  - A user updates their bio, refreshes and sees the old one. Why? Give two fixes.
+  - Sync or async replication for a payments database? What do you give up?
+  - The network splits a 5-node cluster into 3 and 2. Which side accepts writes, and why?
+  - A process holds a lock, pauses for 30 seconds, then wakes up and writes. What goes wrong and what fixes it?
+
+### Session 19 · Location databases
+
+- [Gaurav Sen #22: Designing a location database: quadtrees and Hilbert curves](https://www.youtube.com/watch?v=OcUKFIjhKu0) · 35 min
+- [Geospatial indexing: geohash, quadtree, S2](https://s2geometry.io/) · 25 min
+- Design Proximity service (Uber / nearby drivers): attempt on paper (45 min timer) · 45 min
+- [Design Proximity service (Uber / nearby drivers): compare with a reference, then write 5 lessons](https://www.hellointerview.com/learn/system-design/problem-breakdowns/uber) · 40 min · _after `sd-proximity-a`_
+- Interview questions: Location follow-ups · 15 min
+  - Why isn't an index on (latitude, longitude) enough for "within 5 km"?
+  - Two places 50 m apart sit in different geohash cells. How do you not miss one?
+  - 2M drivers send their location every 4 seconds. Where do those writes go?
+  - Quadtree or geohash for restaurants that rarely move? What about for drivers?
+
+### Session 20 · Consistency and booking
+
+- [Gaurav Sen #23: Data consistency and trade-offs in distributed systems](https://www.youtube.com/watch?v=m4q7VkgDWrM) · 35 min
+- [CAP, PACELC and consistency models](https://www.hellointerview.com/learn/system-design/core-concepts/cap-theorem) · 35 min
+- Design Ticket booking (BookMyShow): attempt on paper (45 min timer) · 45 min
+- [Design Ticket booking (BookMyShow): compare with a reference, then write 5 lessons](https://www.hellointerview.com/learn/system-design/problem-breakdowns/ticketmaster) · 60 min · _after `sd-booking-a`_
+- Interview questions: Consistency · 20 min
+  - During a partition, should these stay available or stay correct: likes, bank balance, seat booking, shopping cart?
+  - Why does two-phase commit block if the coordinator dies?
+  - A trip needs flight + hotel + cab from three services. The cab fails. What now?
+  - How do you hold a seat for 10 minutes while the user pays, and release it safely?
+- Mock system design interview #2: the tutor picks the question (45 min) · 50 min
+
+### Session 21 · TikTok: watch a real mock
+
+- [Gaurav Sen #24: System design interview: TikTok, with sudoCODE](https://www.youtube.com/watch?v=07BVxmVFDGY) · 65 min
+- Interview questions: Grade the TikTok mock · 20 min
+  - Score the candidate 1–4 on requirements, estimation, API, data model, high-level design and deep dives. Justify the lowest score.
+  - Which database did they pick for metadata? Would you defend the same choice?
+  - What follow-up would you have asked that the interviewer didn't?
+  - Redo the first 5 minutes out loud as if it were your interview.
+
+### Session 22 · Notifications
+
+- Design Notification system (push, SMS, email): attempt on paper (45 min timer) · 45 min
+- [Design Notification system (push, SMS, email): compare with a reference, then write 5 lessons](https://blog.algomaster.io/p/design-a-scalable-notification-service) · 40 min · _after `sd-notification-a`_
 - Code it: ad server insertAd/getAd: highest score first, score decays after serving, no same ad twice in a row (reported in a 2026 Google L4 loop) · 45 min
 
-### System design · Concepts
+### Session 23 · Search and autocomplete
 
-- [Reliability: timeouts, retries + jitter, circuit breakers, SLIs/SLOs](https://www.youtube.com/results?search_query=circuit%20breaker%20retries%20exponential%20backoff%20jitter%20slo) · 40 min
-- [Observability: metrics, logs, traces](https://www.youtube.com/results?search_query=observability%20metrics%20logs%20traces%20explained) · 25 min
-- [Auth: sessions vs JWT, OAuth 2.0, encryption in transit/at rest](https://www.youtube.com/results?search_query=jwt%20vs%20session%20oauth2%20explained) · 30 min
+- [Search: inverted indexes, ranking basics, Elasticsearch](https://www.hellointerview.com/learn/system-design/deep-dives/elasticsearch) · 40 min
+- Design Search autocomplete / typeahead (Google Search): attempt on paper (45 min timer) · 45 min
+- [Design Search autocomplete / typeahead (Google Search): compare with a reference, then write 5 lessons](https://algomaster.io/learn/system-design-interviews/design-search-autocomplete-system) · 40 min · _after `sd-autocomplete-a`_
 
-### System design · Classic designs
+### Session 24 · Web crawler
 
 - Design Web crawler: attempt on paper (45 min timer) · 45 min
-- [Design Web crawler: compare with a reference, then write 5 lessons](https://www.youtube.com/results?search_query=system%20design%20web%20crawler) · 40 min · _after `sd-web-crawler-a`_
-- Design Toll highway billing (reported in a 2026 Google L4 loop): attempt on paper (45 min timer) · 45 min
-- [Design Toll highway billing (reported in a 2026 Google L4 loop): compare with a reference, then write 5 lessons](https://www.youtube.com/results?search_query=system%20design%20toll%20billing%20event%20processing) · 40 min · _after `sd-toll-billing-a`_
+- [Design Web crawler: compare with a reference, then write 5 lessons](https://www.hellointerview.com/learn/system-design/problem-breakdowns/web-crawler) · 40 min · _after `sd-web-crawler-a`_
+- [LLD: Elevator system](https://www.hellointerview.com/learn/low-level-design/problem-breakdowns/elevator) · 50 min
 
-### System design · Low-level & design-coding
+### Session 25 · Auth, observability and metrics
 
-- LLD: Elevator system · 50 min
+- [Auth: sessions vs JWT, OAuth 2.0, encryption in transit/at rest](https://www.youtube.com/watch?v=65-6asTjuB8) · 35 min
+- [Observability: metrics, logs, traces](https://www.youtube.com/watch?v=AZhIjNHzURQ) · 30 min
+- Design Metrics & monitoring system: attempt on paper (45 min timer) · 45 min
+- [Design Metrics & monitoring system: compare with a reference, then write 5 lessons](https://www.youtube.com/watch?v=NxPTVhc1tFA) · 40 min · _after `sd-metrics-a`_
+- Mock system design interview #3: the tutor picks the question (45 min) · 50 min
 
-### System design · Concepts
-
-- [Coordination: leader election, Raft intuition, distributed locks, leases](https://www.youtube.com/results?search_query=raft%20consensus%20explained%20leader%20election%20distributed%20lock) · 50 min
-
-### System design · Classic designs
-
-- Design Distributed job scheduler / cron: attempt on paper (45 min timer) · 45 min
-- [Design Distributed job scheduler / cron: compare with a reference, then write 5 lessons](https://www.youtube.com/results?search_query=system%20design%20distributed%20job%20scheduler) · 40 min · _after `sd-job-scheduler-a`_
-
-### System design · Concepts
-
-- [Geospatial indexing: geohash, quadtree, S2](https://www.youtube.com/results?search_query=geohash%20quadtree%20s2%20geometry%20system%20design) · 30 min
-
-### System design · Classic designs
-
-- Design Proximity service (Yelp / nearby drivers): attempt on paper (45 min timer) · 45 min
-- [Design Proximity service (Yelp / nearby drivers): compare with a reference, then write 5 lessons](https://www.youtube.com/results?search_query=system%20design%20proximity%20service%20yelp%20uber) · 40 min · _after `sd-proximity-a`_
-- Design Video streaming (YouTube): attempt on paper (45 min timer) · 45 min
-- [Design Video streaming (YouTube): compare with a reference, then write 5 lessons](https://www.youtube.com/results?search_query=system%20design%20youtube%20video%20streaming) · 40 min · _after `sd-video-a`_
-
-### System design · Low-level & design-coding
-
-- LLD: in-memory file system (mkdir, ls, addContent, readContent) · 50 min
-
-### System design · Classic designs
+### Session 26 · Google Drive
 
 - Design File storage & sync (Google Drive / Dropbox): attempt on paper (45 min timer) · 45 min
-- [Design File storage & sync (Google Drive / Dropbox): compare with a reference, then write 5 lessons](https://www.youtube.com/results?search_query=system%20design%20google%20drive%20dropbox) · 40 min · _after `sd-drive-a`_
+- [Design File storage & sync (Google Drive / Dropbox): compare with a reference, then write 5 lessons](https://www.hellointerview.com/learn/system-design/problem-breakdowns/dropbox) · 40 min · _after `sd-drive-a`_
+- [LLD: in-memory file system (mkdir, ls, addContent, readContent)](https://leetcode.com/problems/design-in-memory-file-system/) · 50 min
+
+### Session 27 · Job scheduler
+
+- Design Distributed job scheduler / cron: attempt on paper (45 min timer) · 45 min
+- [Design Distributed job scheduler / cron: compare with a reference, then write 5 lessons](https://sre.google/sre-book/distributed-periodic-scheduling/) · 40 min · _after `sd-job-scheduler-a`_
+
+### Session 28 · Counting at scale
+
 - Design Top-K / trending (heavy hitters): attempt on paper (45 min timer) · 45 min
-- [Design Top-K / trending (heavy hitters): compare with a reference, then write 5 lessons](https://www.youtube.com/results?search_query=system%20design%20top%20k%20heavy%20hitters) · 40 min · _after `sd-top-k-a`_
-- Design Ticket / hotel booking: attempt on paper (45 min timer) · 45 min
-- [Design Ticket / hotel booking: compare with a reference, then write 5 lessons](https://www.youtube.com/results?search_query=system%20design%20ticket%20booking%20concurrency) · 40 min · _after `sd-booking-a`_
+- [Design Top-K / trending (heavy hitters): compare with a reference, then write 5 lessons](https://www.hellointerview.com/learn/system-design/problem-breakdowns/top-k) · 40 min · _after `sd-top-k-a`_
+- Design Ad click aggregation: attempt on paper (45 min timer) · 45 min
+- [Design Ad click aggregation: compare with a reference, then write 5 lessons](https://www.hellointerview.com/learn/system-design/problem-breakdowns/ad-click-aggregator) · 40 min · _after `sd-ad-clicks-a`_
+- Mock system design interview #4: the tutor picks the question (45 min) · 50 min
 
-### System design · Low-level & design-coding
-
-- LLD: wallet with concurrent transfers (locks, deadlock avoidance) · 45 min
-
-### System design · Classic designs
+### Session 29 · Money: payments and billing
 
 - Design Payment system: attempt on paper (45 min timer) · 45 min
-- [Design Payment system: compare with a reference, then write 5 lessons](https://www.youtube.com/results?search_query=system%20design%20payment%20system) · 40 min · _after `sd-payments-a`_
-- Design Ad click aggregation: attempt on paper (45 min timer) · 45 min
-- [Design Ad click aggregation: compare with a reference, then write 5 lessons](https://www.youtube.com/results?search_query=system%20design%20ad%20click%20aggregation) · 40 min · _after `sd-ad-clicks-a`_
+- [Design Payment system: compare with a reference, then write 5 lessons](https://www.youtube.com/watch?v=QpLy0_c_RXk) · 50 min · _after `sd-payments-a`_
+- [LLD: wallet with concurrent transfers (locks, deadlock avoidance)](https://github.com/ashishps1/awesome-low-level-design/blob/main/problems/digital-wallet-service.md) · 45 min
+- Design Toll highway billing (reported in a 2026 Google L4 loop): attempt on paper (45 min timer) · 45 min
+- [Design Toll highway billing (reported in a 2026 Google L4 loop): compare with a reference, then write 5 lessons](https://www.hellointerview.com/learn/system-design/deep-dives/kafka) · 40 min · _after `sd-toll-billing-a`_
+
+### Session 30 · Google Docs
+
 - Design Collaborative editor (Google Docs): attempt on paper (45 min timer) · 45 min
-- [Design Collaborative editor (Google Docs): compare with a reference, then write 5 lessons](https://www.youtube.com/results?search_query=system%20design%20google%20docs%20collaborative%20editing) · 40 min · _after `sd-docs-a`_
-- Design Metrics & monitoring system: attempt on paper (45 min timer) · 45 min
-- [Design Metrics & monitoring system: compare with a reference, then write 5 lessons](https://www.youtube.com/results?search_query=system%20design%20metrics%20monitoring%20time%20series) · 40 min · _after `sd-metrics-a`_
+- [Design Collaborative editor (Google Docs): compare with a reference, then write 5 lessons](https://drive.googleblog.com/2010/09/whats-different-about-new-google-docs.html) · 40 min · _after `sd-docs-a`_
+- Mock system design interview #5: the tutor picks the question (45 min) · 50 min
 
-### System design · Google infra papers
+### Session 31 · Google infra papers
 
-- [Google paper, summary level: GFS → Colossus](https://www.youtube.com/results?search_query=google%20file%20system%20paper%20explained) · 35 min
-- [Google paper, summary level: MapReduce](https://www.youtube.com/results?search_query=mapreduce%20paper%20explained) · 30 min
-- [Google paper, summary level: Bigtable](https://www.youtube.com/results?search_query=bigtable%20paper%20explained) · 35 min
-- [Google paper, summary level: Spanner & TrueTime](https://www.youtube.com/results?search_query=spanner%20truetime%20explained) · 40 min
-- [Google paper, summary level: Borg → Kubernetes](https://www.youtube.com/results?search_query=google%20borg%20paper%20explained%20kubernetes) · 30 min
+- [Google paper, summary level: GFS → Colossus](https://research.google/pubs/the-google-file-system/) · 35 min
+- [Google paper, summary level: MapReduce](https://research.google/pubs/mapreduce-simplified-data-processing-on-large-clusters/) · 30 min
+- [Google paper, summary level: Bigtable](https://research.google/pubs/bigtable-a-distributed-storage-system-for-structured-data/) · 35 min
+- [Google paper, summary level: Spanner & TrueTime](https://research.google/pubs/spanner-googles-globally-distributed-database-2/) · 40 min
+- [Google paper, summary level: Borg → Kubernetes](https://www.youtube.com/watch?v=l35hqwTY5W0) · 30 min
+
+### Session 32 · Final polish
+
+- [Gaurav Sen #25: 5 tips for system design interviews](https://www.youtube.com/watch?v=CtmBGH8MkX4) · 15 min
+- Mock system design interview #6: the tutor picks the question (45 min) · 50 min
 
 ## 3. Craft, Googleyness & mocks
 

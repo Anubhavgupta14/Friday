@@ -11,6 +11,8 @@ export function tutorHref(id: string, task: Task | undefined, isReview?: boolean
   if (task.kind === "problem") return `/tutor/${enc}`;
   if (task.id.startsWith("craft-read-")) return `/tutor/${enc}?mode=debug`;
   if (task.id.startsWith("mock-gemini-")) return `/tutor/${enc}?mode=mock`;
+  if (task.id.startsWith("sd-mock-")) return `/tutor/${enc}?mode=design`;
+  if (task.kind === "quiz") return `/tutor/${enc}?mode=quiz`;
   if (task.id.startsWith("beh-mock-")) return `/tutor/${enc}?mode=gl`;
   if (task.id.startsWith("craft-impl-") || task.id === "sd-lld-logger" || task.id === "sd-lld-adserver") return `/tutor/${enc}?mode=code`;
   if (task.kind === "design" || task.area === "lld") return `/tutor/${enc}?mode=design`;
@@ -18,7 +20,7 @@ export function tutorHref(id: string, task: Task | undefined, isReview?: boolean
   return null;
 }
 
-const LINK_LABEL: Record<string, string> = { video: "Watch", problem: "Solve", learn: "Learn", design: "Open", practice: "Open", story: "Open", mock: "Open" };
+const LINK_LABEL: Record<string, string> = { video: "Watch", problem: "Solve", learn: "Learn", design: "Open", quiz: "Open", practice: "Open", story: "Open", mock: "Open" };
 
 export function TaskRow(props: {
   id: string;
@@ -59,6 +61,13 @@ export function TaskRow(props: {
           {props.skipped && <span>skipped</span>}
         </div>
         {note && !done && <p className="mt-1.5 text-[13px] leading-relaxed text-mute line-clamp-2">{note}</p>}
+        {task?.questions && !done && (
+          <ol className="mt-2 list-decimal space-y-1 pl-5 text-[13px] leading-relaxed text-soft">
+            {task.questions.map((q) => (
+              <li key={q}>{q}</li>
+            ))}
+          </ol>
+        )}
         <div className="mt-2 flex flex-wrap items-center gap-2">
           {task?.url && (
             <a className="btn btn-sm" href={task.url} target="_blank" rel="noreferrer">
@@ -72,7 +81,7 @@ export function TaskRow(props: {
           ))}
           {tutor && (
             <Link className="btn btn-sm border-pink/50 text-pink" href={tutor}>
-              {isReview ? "Revise with tutor" : isProblem ? "Hints" : "Tutor"} →
+              {isReview ? "Revise with tutor" : isProblem ? "Hints" : task?.kind === "quiz" ? "Quiz me" : "Tutor"} →
             </Link>
           )}
         </div>

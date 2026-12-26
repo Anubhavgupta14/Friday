@@ -28,14 +28,14 @@ test("AI videos are excluded unless enabled", () => {
 
 test("weekday plan fits ~2h and follows sheet order", () => {
   const sim = new PlanSimulator(freshState());
-  const p = sim.planDay("2026-12-09"); // Wednesday
-  assert.equal(weekdayOf("2026-12-09"), "wed");
+  const p = sim.planDay("2026-12-08"); // Tuesday, a DSA day
+  assert.equal(weekdayOf("2026-12-08"), "tue");
   assert.equal(p.capacityMin, 120);
   assert.ok(p.plannedMin >= 90 && p.plannedMin <= 150, `planned ${p.plannedMin}`);
   assert.equal(p.items[0].taskId, "pwp-1-v1");
 });
 
-test("weekend gets more time and includes system design", () => {
+test("Saturday gets more time and is a system design day", () => {
   const sim = new PlanSimulator(freshState());
   const sat = sim.planDay("2026-12-12");
   assert.equal(sat.capacityMin, 210);
@@ -51,16 +51,16 @@ test("a day off plans nothing and work rolls to the next day", () => {
 
 test("missed work reappears first in the next plan", () => {
   const s1 = new PlanSimulator(freshState());
-  const day1 = s1.planDay("2026-12-09");
+  const day1 = s1.planDay("2026-12-10");
   // Nothing was done; a fresh simulation for the next day starts from the same place.
   const s2 = new PlanSimulator(freshState());
-  const day2 = s2.planDay("2026-12-10");
+  const day2 = s2.planDay("2026-12-11");
   assert.equal(day2.items[0].taskId, day1.items[0].taskId);
 });
 
 test("finishing tasks moves the queue forward", () => {
   const done = new Map(tasks.filter((t) => /^pwp-[1-5]-/.test(t.id)).map((t) => [t.id, "2026-12-08"]));
-  const p = new PlanSimulator(freshState({ done })).planDay("2026-12-09");
+  const p = new PlanSimulator(freshState({ done })).planDay("2026-12-10");
   assert.equal(p.items[0].taskId, "pwp-6-v1");
 });
 
@@ -89,7 +89,7 @@ test("due reviews are scheduled first", () => {
   const t = byId.get("pwp-7-p1")!;
   const reviews = reviewsFor(t, "2026-12-01", 1);
   assert.deepEqual(reviews.map((r) => r.dueDate), ["2026-12-03", "2026-12-08", "2026-12-22", "2027-01-15"]);
-  const p = new PlanSimulator(freshState({ reviews })).planDay("2026-12-09");
+  const p = new PlanSimulator(freshState({ reviews })).planDay("2026-12-10");
   assert.equal(p.items[0].isReview, true);
   assert.equal(p.items.filter((i) => i.isReview).length, 2);
 });

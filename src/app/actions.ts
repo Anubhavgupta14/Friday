@@ -15,6 +15,7 @@ import {
   markDone,
   regenerateDayPlan,
   saveSettings,
+  setFocus,
   setOverride,
   skipTask,
   today,
@@ -26,12 +27,16 @@ import { db } from "@/lib/db";
 import { extractFromPost, refreshHot, saveHot } from "@/lib/hot";
 import { isValidDate } from "@/lib/dates";
 import { WEEKDAYS } from "@/lib/defaults";
-import type { Difficulty, Settings } from "@/lib/types";
+import type { Difficulty, Focus, Settings } from "@/lib/types";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const num = (f: FormData, k: string, fallback: number) => {
   const n = Number(f.get(k));
   return Number.isFinite(n) ? n : fallback;
+};
+const focusOf = (f: FormData): Focus | undefined => {
+  const v = str(f, "focus");
+  return v === "dsa" || v === "sd" ? v : undefined;
 };
 const refresh = () => revalidatePath("/", "layout");
 
@@ -76,13 +81,25 @@ export async function skipTaskAction(form: FormData) {
 
 export async function addMoreAction(form: FormData) {
   await requireOwner();
-  await addMoreToday(await today(), Math.min(240, Math.max(15, num(form, "minutes", 45))));
+  await addMoreToday(await today(), Math.min(240, Math.max(15, num(form, "minutes", 45))), focusOf(form));
   refresh();
 }
 
 export async function replanToday() {
   await requireOwner();
   await regenerateDayPlan(await today());
+  refresh();
+}
+
+/** Make a day a DSA day or a system design day. Finished work on that day is kept. */
+export async function setFocusAction(form: FormData) {
+  await requireOwner();
+  const date = str(form, "date");
+  const focus = focusOf(form);
+  const t = await today();
+  if (!focus || !isValidDate(date) || date < t) return;
+  await setFocus(date, focus);
+  if (date === t) await regenerateDayPlan(date);
   refresh();
 }
 
@@ -158,6 +175,8 @@ export async function saveSettingsAction(form: FormData) {
     targetDate: isValidDate(str(form, "targetDate")) ? str(form, "targetDate") : cur.targetDate,
     timezone: str(form, "timezone") || cur.timezone,
     includeAiVideos: form.get("includeAiVideos") === "on",
+    sdDays: WEEKDAYS.filter((d) => form.get(`sd_${d}`) === "on"),
+    sdMinPerWeek: Math.min(7, Math.max(2, Math.round(num(form, "sdMinPerWeek", cur.sdMinPerWeek)))),
     notifyPartnerOnPartial: form.get("notifyPartnerOnPartial") === "on",
     nightNudge: form.get("nightNudge") === "on",
     morningPlanEmail: form.get("morningPlanEmail") === "on",
@@ -173,7 +192,7 @@ export async function saveSettingsAction(form: FormData) {
     next.capacity[d] = Math.min(720, Math.max(0, Math.round(num(form, `cap_${d}`, cur.capacity[d]))));
     next.allocation[d] = {
       dsa: pct(`al_${d}_dsa`, cur.allocation[d].dsa),
-      sd: pct(`al_${d}_sd`, cur.allocation[d].sd),
+      sd: 0,
       rev: pct(`al_${d}_rev`, cur.allocation[d].rev),
       extra: pct(`al_${d}_extra`, cur.allocation[d].extra),
     };

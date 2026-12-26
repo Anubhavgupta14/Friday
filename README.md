@@ -6,7 +6,7 @@ Built for: ~2 h on office days, 3–4 h on weekend days, interview-ready by **Ju
 
 | Page | What it does |
 |---|---|
-| **Today** | Today's tasks: revisions, DSA, system design and craft/mocks. Tick problems as *solved alone*, *with hints* or *saw solution*. "Can't do the full plan today?" switches to a light day or a day off. |
+| **Today** | Pick today's subject, **DSA** or **System design**, and get a list that's only about that. DSA days include revisions and craft/mocks. Tick problems as *solved alone*, *with hints* or *saw solution*. "Can't do the full plan today?" switches to a light day or a day off. |
 | **Plan** | The next 14 days, plus the full syllabus with tick boxes. You can import sheet progress and add your own tasks. |
 | **Hot questions** | Fresh interview questions found by Gemini + Google Search every morning, or extracted from a post you paste. Add any of them to your plan, or practise one as a mock. |
 | **Tutor** | Gemini coach with hint levels 1–5, approach check, code review, explain-back quiz, revision, mock interviewer, debug drills, a system-design interviewer and a G&L mock. It never gives you the solution. |
@@ -18,11 +18,11 @@ Built for: ~2 h on office days, 3–4 h on weekend days, interview-ready by **Ju
 
 - **Nothing in the future is stored.** Each day is computed from *what's still undone* × *that day's minutes* × *that day's split*. If you miss a day, the work stays at the front of the queue. If you finish early, work gets pulled forward.
 - **Only today is frozen**, the first time you open it (or at ~7 am via the morning job), so the list doesn't shift while you work and accountability has something fixed to compare against.
-- **Default minutes per day** are Mon–Fri 120, Sat–Sun 210. Default split:
-  - Mon / Wed: DSA 75%, revision 25%
-  - Tue / Thu: DSA 50%, system design 30%, revision 20%
+- **Each day is one subject.** Wed and Sat are system design days by default and the rest are DSA days. Switch any day from **Today** or **Plan**. Every Mon–Sun week keeps at least 2 system design sessions: if you miss one, take the day off or switch it to DSA, a later day that week takes over.
+- **Default minutes per day** are Mon–Fri 120, Sat–Sun 210. System design days are 100% system design. DSA days split like this:
+  - Mon / Tue / Thu: DSA 75%, revision 25%
   - Fri: DSA 55%, craft/G&L/mocks 30%, revision 15%
-  - Sat / Sun: DSA 35–40%, system design 30–35%, craft/G&L/mocks 15–25%, revision 10%
+  - Sun: DSA 45%, craft/G&L/mocks 35%, revision 20%
 
   Unused minutes flow to DSA first. Change all of this in **Settings**.
 - **Spaced revision**: a solved problem comes back at +7/+30 days if you solved it alone (+14 for an Easy), +3/+10/+30 with hints, and +2/+7/+21/+45 if you saw the solution.
@@ -52,9 +52,11 @@ Built for: ~2 h on office days, 3–4 h on weekend days, interview-ready by **Ju
   - harder DP (interval, tree, bitmask)
   - strings and greedy
   - a mixed set with no pattern labels
-- **System design**:
-  - 22 concepts
-  - 19 classic designs, including toll-highway billing, which was reported in a 2026 Google L4 loop
+- **System design spine: Gaurav Sen's [System Design Playlist](https://www.youtube.com/playlist?list=PLMCXHnjXnTnvo6alSjVkgxV-VH6EPyvoX)**, 25 videos in 32 sessions. Around them:
+  - deeper reading on what each video skips, using his other videos where he has one and free articles otherwise
+  - 17 sets of interview questions, which the tutor can quiz you on
+  - 20 full designs (attempt on paper, then compare), including toll-highway billing, which was reported in a 2026 Google L4 loop
+  - 6 mock design interviews with the tutor
   - low-level / design-coding hybrids (log suppression, an ad server, a file system…)
   - summaries of Google's infra papers (GFS, MapReduce, Bigtable, Spanner, Borg)
 - **Craft**:
@@ -65,7 +67,7 @@ Built for: ~2 h on office days, 3–4 h on weekend days, interview-ready by **Ju
 - **Googleyness & Leadership**: 8 STAR stories from your resume, design write-ups of iThriveOS, the HRMS and the Vision Agent, and practice out loud.
 - **Mocks**: 12 Gemini coding mocks, 6 peer mocks and 3 G&L mocks.
 
-About 310 hours of required work. At your capacity the projection lands mid-June 2027, which leaves buffer for missed days.
+About 330 hours of required work. At your capacity the projection lands mid-June 2027, which leaves buffer for missed days.
 
 ---
 
@@ -131,5 +133,5 @@ Google bills search grounding per search query on Gemini 3 models. One run per c
 ## Stack
 Next.js 16 (App Router, server actions) · Postgres (Supabase) via `pg` · Gemini REST API · Gmail SMTP / Resend · GitHub Actions cron · Tailwind 4.
 
-Credits: the DSA spine is the [60-Day Placement Sprint](https://perryvegehan.github.io/PWP_2_Months/) by Padho with Pratyush. Watch his videos on YouTube. This app only links to them.
+Credits: the DSA spine is the [60-Day Placement Sprint](https://perryvegehan.github.io/PWP_2_Months/) by Padho with Pratyush. The system design spine is Gaurav Sen's System Design Playlist. Watch their videos on YouTube. This app only links to them.
 # Friday

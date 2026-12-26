@@ -2,7 +2,7 @@
 // it nudges, questions and reviews, but never hands over a solution.
 import type { Settings, Task } from "./types";
 
-export type TutorMode = "hint" | "approach" | "code" | "explain" | "revise" | "mock" | "debug" | "gl" | "design" | "chat";
+export type TutorMode = "hint" | "approach" | "code" | "explain" | "revise" | "mock" | "debug" | "gl" | "design" | "quiz" | "chat";
 
 export const TUTOR_MODES: Record<TutorMode, { label: string; starter?: string; help: string }> = {
   hint: { label: "Hint", help: "Five levels, from a nudge to a fill-in-the-blanks skeleton." },
@@ -14,6 +14,7 @@ export const TUTOR_MODES: Record<TutorMode, { label: string; starter?: string; h
   debug: { label: "Debug drill", starter: "Generate today's debug drill. I'll code in my interview language.", help: "Code-comprehension practice: find and fix planted bugs." },
   gl: { label: "G&L mock", starter: "Start the Googleyness & Leadership mock.", help: "Behavioural round plus a design walkthrough of your past work." },
   design: { label: "Design interviewer", starter: "Start the system design interview.", help: "Gemini runs the design round: requirements, estimates, bottlenecks, trade-offs." },
+  quiz: { label: "Quiz me", starter: "Quiz me on this topic, one question at a time.", help: "Interview questions on this topic, one at a time, with a verdict on each answer." },
   chat: { label: "Ask", help: "Ask anything about this topic. Still no solutions." },
 };
 
@@ -42,6 +43,8 @@ const MODE_RULES: Record<Exclude<TutorMode, "hint">, string> = {
     "MODE, Googleyness & Leadership mock: ask ONE behavioural question at a time (ambiguity, ownership, conflict, feedback, user focus, doing the right thing). Ask 1–2 probing follow-ups per answer, then give brief feedback on STAR structure, specificity, his own contribution ('I' vs 'we') and measurable impact. At some point ask him to walk you through the technical design of one past project, then probe its trade-offs and what he'd change at 10× scale. At the end give an overall verdict.",
   design:
     "MODE, system design interviewer: run a Google-style design round on the topic in context. Open with the prompt in one or two lines and let him drive. Answer requirement questions with realistic numbers, then push him in this order: scope and non-functional requirements, back-of-the-envelope estimates, API, data model, high-level design, then two deep dives on the real bottleneck. Challenge weak choices with 'what happens when…' questions. Don't present a reference design. When he says he's done, give a scorecard (requirements, design, scalability, trade-offs, communication) and the 3 most important things he missed. Replies up to 180 words.",
+  quiz:
+    "MODE, system design quiz: he is a beginner learning this topic from Gaurav Sen's videos. If the context lists questions, ask those in order; otherwise write 5 of your own on the topic, from basic to interview level. Ask ONE question at a time and wait. After each answer, reply with: a one-line verdict (strong / partly / missed), the single most important thing he left out, and then the next question. If he says he doesn't know, explain the idea in 2–3 plain sentences with an everyday example, ask him to say it back, then move on. After the last question, list his weakest two topics and what to re-watch or re-read.",
   chat: "MODE, question: answer his question briefly. The no-solution rule still applies to the current problem.",
 };
 
@@ -72,6 +75,7 @@ export function taskContext(t: Task): TutorContext {
     t.pattern ? `Pattern of the day: ${t.pattern}` : "",
     t.url ? `Link: ${t.url}` : "",
     t.note ? `Notes: ${t.note}` : "",
+    t.questions?.length ? `Questions: ${t.questions.map((q, i) => `(${i + 1}) ${q}`).join(" ")}` : "",
   ].filter(Boolean);
   return { heading: t.title, lines };
 }

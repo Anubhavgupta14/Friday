@@ -55,6 +55,20 @@ export async function resolveTutor(rawId: string, st: LoadedState): Promise<Tuto
       modes: ["mock", "hint", "code", "chat"],
     };
   }
+  if (task.id.startsWith("sd-mock-")) {
+    const practised = st.tasks.filter((t) => t.kind === "design" && t.area === "sd" && st.done.has(t.id)).map((t) => t.title.replace(/^Design |: attempt.*$/g, ""));
+    return {
+      ...base,
+      ctx: {
+        heading: task.title,
+        lines: [
+          "Session: a fresh 45-minute mock system design interview at Google L3/L4 level. Pick ONE common question that is NOT in his practised list but can be solved with the same building blocks. Scope it down for L3/L4.",
+          `Designs he has practised (avoid these): ${practised.join("; ") || "none yet"}`,
+        ],
+      },
+      modes: ["design", "chat"],
+    };
+  }
   if (task.id.startsWith("beh-")) {
     return { ...base, ctx: { heading: task.title, lines: [...resumeContext().lines, `Today's item: ${task.title}`] }, modes: task.id.startsWith("beh-mock-") ? ["gl", "chat"] : ["chat", "gl"] };
   }
@@ -69,6 +83,9 @@ export async function resolveTutor(rawId: string, st: LoadedState): Promise<Tuto
   }
   if (task.kind === "design" || task.area === "lld") {
     return { ...base, ctx: taskContext(task), modes: ["design", "chat"] };
+  }
+  if (task.area === "sd") {
+    return { ...base, ctx: taskContext(task), modes: ["quiz", "chat"] };
   }
   return { ...base, ctx: taskContext(task), modes: ["chat"] };
 }

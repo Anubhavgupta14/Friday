@@ -15,7 +15,10 @@ export type Area =
   | "ai" // the sheet's optional AI-engineering videos
   | "custom"; // added by you or from hot questions
 
-export type Kind = "video" | "problem" | "learn" | "practice" | "design" | "story" | "mock";
+export type Kind = "video" | "problem" | "learn" | "practice" | "design" | "quiz" | "story" | "mock";
+
+/** What a study day is about. A day is one or the other, never both. */
+export type Focus = "dsa" | "sd";
 
 export type Difficulty = "E" | "M" | "H";
 
@@ -42,6 +45,10 @@ export interface Task {
   note?: string;
   /** Only schedulable once this task id is done */
   gate?: string;
+  /** The gate may be satisfied by an earlier item on the same day (attempt → compare) */
+  gateSameDay?: boolean;
+  /** Interview questions to answer out loud (quiz items) */
+  questions?: string[];
   /** Only schedulable on/after this date (YYYY-MM-DD) */
   notBefore?: string;
   /** Recurring series: items in the same series are spaced out */
@@ -74,6 +81,7 @@ export interface DayOverride {
 
 export type Weekday = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
 
+/** How a DSA day is split. Shares are relative; `sd` is unused because system design gets whole days. */
 export interface Allocation {
   dsa: number;
   sd: number;
@@ -90,6 +98,12 @@ export interface Settings {
   timezone: string; // IANA, e.g. Asia/Kolkata
   capacity: Record<Weekday, number>; // minutes per weekday
   allocation: Record<Weekday, Allocation>; // shares, sum ~1
+  /** weekdays that default to system design; every other day is DSA */
+  sdDays: Weekday[];
+  /** system design sessions the planner guarantees per Mon–Sun week */
+  sdMinPerWeek: number;
+  /** your own choice for specific dates; beats sdDays */
+  focusPicks: Record<string, Focus>;
   includeAiVideos: boolean;
   /** done minutes / planned minutes below this → "missed" */
   missThreshold: number;
@@ -119,5 +133,7 @@ export interface DayPlan {
   date: string;
   capacityMin: number;
   plannedMin: number;
+  /** set on simulated days; stored plans derive it from their items (see planFocus) */
+  focus?: Focus;
   items: PlanItem[];
 }

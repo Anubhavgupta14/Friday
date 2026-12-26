@@ -4,7 +4,7 @@ import { withDefaults } from "./defaults";
 import { addDays, todayIn } from "./dates";
 import { getSyllabus, PROBLEM_MIN } from "../data/syllabus";
 import { PlanSimulator, capacityFor, evaluateDay, reviewsFor, type DayStatus } from "./planner";
-import type { DayOverride, DayPlan, PlanItem, Review, Settings, Task, Difficulty } from "./types";
+import type { DayOverride, DayPlan, Focus, PlanItem, Review, Settings, Task, Difficulty } from "./types";
 
 export const IMPORT_DATE = "2026-01-01"; // done_date used for bulk-imported progress (ignored in stats)
 
@@ -18,6 +18,16 @@ export async function saveSettings(next: Settings): Promise<void> {
   await db()`
     insert into app_settings (id, data, updated_at) values (1, ${db().json(next as never)}, now())
     on conflict (id) do update set data = excluded.data, updated_at = now()`;
+}
+
+/** Choose DSA or system design for one date. Only touches this key, never the other settings. */
+export async function setFocus(date: string, focus: Focus): Promise<void> {
+  const { focusPicks, timezone } = await getSettings();
+  const keepFrom = addDays(todayIn(timezone), -14);
+  const picks = Object.fromEntries(Object.entries({ ...focusPicks, [date]: focus }).filter(([d]) => d >= keepFrom));
+  await db()`
+    insert into app_settings (id, data, updated_at) values (1, ${db().json({ focusPicks: picks })}, now())
+    on conflict (id) do update set data = app_settings.data || excluded.data, updated_at = now()`;
 }
 
 export async function today(): Promise<string> {
@@ -101,9 +111,9 @@ export async function getDayPlan(date: string): Promise<StoredPlan | null> {
   return { date, items: rows[0].items, plannedMin: rows[0].planned_min, capacityMin: rows[0].capacity_min };
 }
 
-function computePlan(st: LoadedState, date: string, opts: { capacityMin?: number; reserved?: { id: string; date: string }[] } = {}): DayPlan {
+function computePlan(st: LoadedState, date: string, opts: { capacityMin?: number; focus?: Focus; reserved?: { id: string; date: string }[] } = {}): DayPlan {
   const sim = new PlanSimulator(st, opts.reserved ?? []);
-  return sim.planDay(date, { capacityMin: opts.capacityMin });
+  return sim.planDay(date, { capacityMin: opts.capacityMin, focus: opts.focus });
 }
 
 /** Today's frozen plan, creating it on first access. */
@@ -138,12 +148,12 @@ export async function regenerateDayPlan(date: string): Promise<StoredPlan> {
   return (await getDayPlan(date))!;
 }
 
-/** Pull more work into today without raising the bar used for accountability. */
-export async function addMoreToday(date: string, minutes: number): Promise<number> {
+/** Pull more work (of either subject) into today without raising the bar used for accountability. */
+export async function addMoreToday(date: string, minutes: number, focus?: Focus): Promise<number> {
   const st = await loadState();
   const plan = await ensureDayPlan(date, st);
   const reserved = plan.items.map((i) => ({ id: i.taskId, date }));
-  const more = computePlan(st, date, { capacityMin: minutes, reserved });
+  const more = computePlan(st, date, { capacityMin: minutes, focus, reserved });
   if (!more.items.length) return 0;
   const items = [...plan.items, ...more.items.map((i) => ({ ...i, bonus: true }))];
   await db()`update day_plans set items = ${db().json(items as never)}, updated_at = now() where date = ${date}`;

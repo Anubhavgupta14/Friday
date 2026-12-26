@@ -1,9 +1,9 @@
 // Builds the full task list from all syllabus sources.
 import sheetJson from "./pwp-sheet.json";
 import { GOOGLE_PACK } from "./google-pack";
-import { SYSTEM_DESIGN, PRIMER } from "./system-design";
+import { SD_SESSIONS, sdVideoMin } from "./system-design";
 import { EXTRA_ITEMS } from "./career";
-import type { Task, Difficulty } from "../lib/types";
+import type { Task, Difficulty, Link } from "../lib/types";
 
 interface SheetDay {
   n: number;
@@ -118,77 +118,39 @@ export function buildSyllabus(opts: BuildOptions): Task[] {
     }
   }
 
-  // ── System design ──
-  let sdModule = "SD · Foundations";
-  for (const item of SYSTEM_DESIGN) {
-    if (item.kind === "concept") {
-      push({
-        id: `sd-${item.id}`,
-        area: "sd",
-        bucket: "sd",
-        moduleId: "sd-concepts",
-        module: "System design · Concepts",
-        title: item.title,
-        kind: "learn",
-        url: ytSearch(item.query),
-        links: [{ label: "Primer", url: PRIMER + (item.primer ?? "") }],
-        estMin: item.estMin,
-        note: item.note,
-      });
-    } else if (item.kind === "design") {
-      sdModule = "System design · Classic designs";
-      push({
-        id: `sd-${item.id}-a`,
-        area: "sd",
-        bucket: "sd",
-        moduleId: "sd-designs",
-        module: sdModule,
-        title: `Design ${item.name}: attempt on paper (45 min timer)`,
-        kind: "design",
-        estMin: 45,
-        note: `Focus: ${item.focus}. Use the 6-step framework, then draw the diagram.`,
-      });
-      push({
-        id: `sd-${item.id}-b`,
-        area: "sd",
-        bucket: "sd",
-        moduleId: "sd-designs",
-        module: sdModule,
-        title: `Design ${item.name}: compare with a reference, then write 5 lessons`,
-        kind: "learn",
-        url: ytSearch(item.query),
-        links: [{ label: "Primer", url: PRIMER }],
-        estMin: 40,
-        gate: `sd-${item.id}-a`,
-        note: "Note what you missed: requirements, bottleneck, data model or trade-off.",
-      });
-    } else if (item.kind === "lld") {
-      push({
-        id: `sd-${item.id}`,
-        area: "lld",
-        bucket: "sd",
-        moduleId: "sd-lld",
-        module: "System design · Low-level & design-coding",
-        title: item.title,
-        kind: "practice",
-        estMin: item.estMin,
-        note: item.note,
-      });
-    } else {
-      push({
-        id: `sd-paper-${item.id}`,
-        area: "sd",
-        bucket: "sd",
-        moduleId: "sd-papers",
-        module: "System design · Google infra papers",
-        title: item.title,
-        kind: "learn",
-        url: ytSearch(item.query),
-        estMin: item.estMin,
-        note: item.note,
-      });
+  // ── System design: Gaurav Sen's playlist, with questions, designs and deeper topics around it ──
+  SD_SESSIONS.forEach((session, si) => {
+    const at = { bucket: "sd" as const, moduleId: `sd-s${si + 1}`, module: `Session ${si + 1} · ${session.title}` };
+    const withLinks = (links: Link[] = []) => ({ url: links[0]?.url, links: links.length > 1 ? links.slice(1) : undefined });
+    for (const item of session.items) {
+      switch (item.kind) {
+        case "video":
+          push({ ...at, id: `sd-gs-${item.n}`, area: "sd", title: `Gaurav Sen #${item.n}: ${item.title}`, kind: "video", url: yt(item.yt), estMin: sdVideoMin(item.sec), note: item.note, gate: item.after, gateSameDay: true });
+          break;
+        case "concept":
+          push({ ...at, id: `sd-${item.id}`, area: "sd", title: item.title, kind: "learn", ...withLinks(item.links), estMin: item.estMin, note: item.note });
+          break;
+        case "questions":
+          push({ ...at, id: `sd-q-${item.id}`, area: "sd", title: `Interview questions: ${item.title}`, kind: "quiz", estMin: item.estMin, questions: item.questions, note: "Answer each one out loud in under 2 minutes, without notes. Then let the tutor quiz you." });
+          break;
+        case "design":
+          push({ ...at, id: `sd-${item.id}-a`, area: "sd", title: `Design ${item.name}: attempt on paper (45 min timer)`, kind: "design", estMin: 45, note: `Focus: ${item.focus}. Use the 6-step framework, then draw the diagram.` });
+          if (!item.attemptOnly) {
+            push({ ...at, id: `sd-${item.id}-b`, area: "sd", title: `Design ${item.name}: compare with a reference, then write 5 lessons`, kind: "learn", ...withLinks(item.links), estMin: item.compareMin ?? 40, gate: `sd-${item.id}-a`, gateSameDay: true, note: "Note what you missed: requirements, bottleneck, data model or trade-off." });
+          }
+          break;
+        case "lld":
+          push({ ...at, id: `sd-${item.id}`, area: "lld", title: item.title, kind: "practice", ...withLinks(item.links), estMin: item.estMin, note: item.note });
+          break;
+        case "paper":
+          push({ ...at, id: `sd-paper-${item.id}`, area: "sd", title: item.title, kind: "learn", ...withLinks(item.links), estMin: item.estMin, note: item.note });
+          break;
+        case "mock":
+          push({ ...at, id: `sd-mock-${item.n}`, area: "mock", title: `Mock system design interview #${item.n}: the tutor picks the question (45 min)`, kind: "mock", estMin: 50, note: "No notes. Talk through requirements → estimates → API → data → diagram → deep dive, then ask for your scorecard." });
+          break;
+      }
     }
-  }
+  });
 
   // ── Extra: hand-coding rebuild, 2026 formats, G&L, mocks ──
   for (const x of EXTRA_ITEMS) {

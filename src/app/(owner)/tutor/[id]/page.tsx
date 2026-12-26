@@ -35,7 +35,7 @@ export default async function TutorPage({ params, searchParams }: { params: Prom
           <Diff d={target.task?.difficulty} />
           {target.url && (
             <a href={target.url} target="_blank" rel="noreferrer" className="text-pink hover:underline">
-              Open problem ↗
+              {target.task?.kind === "video" ? "Watch video" : target.task && target.task.kind !== "problem" ? "Open reference" : "Open problem"} ↗
             </a>
           )}
         </div>

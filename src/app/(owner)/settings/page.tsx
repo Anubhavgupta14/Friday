@@ -74,7 +74,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <section className="card space-y-3 p-4">
           <h2 className="font-semibold">Minutes per day and how they&apos;re split</h2>
           <p className="text-sm text-mute">
-            The planner fills each day up to its minutes. The split (in %) decides how much goes to new DSA, system design, the craft/G&amp;L/mock slot, and revision. Unused minutes flow to DSA first.
+            Tick the days that are system design days: they&apos;re 100% system design. Every other day is a DSA day, and the split (in %) decides how much goes to new DSA, the craft/G&amp;L/mock slot, and revision. You can switch any single day from Today or Plan.
           </p>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
@@ -82,8 +82,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                 <tr>
                   <th className="py-1 pr-2">Day</th>
                   <th className="pr-2">Minutes</th>
+                  <th className="pr-2">System design day</th>
                   <th className="pr-2">DSA %</th>
-                  <th className="pr-2">Sys design %</th>
                   <th className="pr-2">Craft/G&amp;L/Mocks %</th>
                   <th>Revision %</th>
                 </tr>
@@ -95,7 +95,10 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                     <td className="pr-2">
                       <input name={`cap_${d}`} type="number" min={0} max={720} step={15} className="input py-1" defaultValue={s.capacity[d]} />
                     </td>
-                    {(["dsa", "sd", "extra", "rev"] as const).map((k) => (
+                    <td className="pr-2">
+                      <input name={`sd_${d}`} type="checkbox" aria-label={`${DAY_LABEL[d]} is a system design day`} defaultChecked={s.sdDays.includes(d)} />
+                    </td>
+                    {(["dsa", "extra", "rev"] as const).map((k) => (
                       <td key={k} className="pr-2">
                         <input name={`al_${d}_${k}`} type="number" min={0} max={100} step={5} className="input py-1" defaultValue={Math.round(s.allocation[d][k] * 100)} />
                       </td>
@@ -105,6 +108,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
               </tbody>
             </table>
           </div>
+          <label className="flex flex-wrap items-center gap-2 text-sm">
+            Minimum system design sessions a week
+            <input name="sdMinPerWeek" type="number" min={2} max={7} className="input w-20 py-1" defaultValue={s.sdMinPerWeek} />
+            <span className="text-mute">If you miss one or switch it to DSA, a later day that week takes over.</span>
+          </label>
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="replan" defaultChecked /> Also rebuild today&apos;s plan with these numbers
           </label>

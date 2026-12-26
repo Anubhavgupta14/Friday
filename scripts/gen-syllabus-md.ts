@@ -10,7 +10,7 @@ const link = (t: Task) => (t.url ? `[${t.title}](${t.url})` : t.title);
 
 const sections: { title: string; intro: string; filter: (t: Task) => boolean }[] = [
   { title: "1. DSA: Pratyush's 60-day sheet + Google gap pack", intro: "Pratyush's sheet in order. Google-only topics are slotted in right after the day they build on (marked **Google pack**). Videos ≈25 min, problems 20/40/60 min by difficulty.", filter: (t) => t.bucket === "dsa" },
-  { title: "2. System design", intro: "Concepts first, each classic design comes after the concepts it needs. Designs are split into a 45-min paper attempt and a compare-and-learn session. Low-level / design-coding items mirror Google's hybrid rounds.", filter: (t) => t.bucket === "sd" },
+  { title: "2. System design", intro: "The spine is Gaurav Sen's [System Design Playlist](https://www.youtube.com/playlist?list=PLMCXHnjXnTnvo6alSjVkgxV-VH6EPyvoX), in his order (estimation comes early, his 5 tips come last). Each session adds reading on what the video skips and interview questions. Designs are a 45-min paper attempt, then a comparison.", filter: (t) => t.bucket === "sd" },
   { title: "3. Craft, Googleyness & mocks", intro: "Rebuilding hand-coding (no autocomplete), Google's 2026 code-comprehension and AI-assisted formats, Googleyness & Leadership stories, and mock interviews. Gated by progress or date so they appear at the right time.", filter: (t) => t.bucket === "extra" },
 ];
 
@@ -26,6 +26,7 @@ for (const s of sections) {
     }
     const extra = [t.notBefore ? `from ${t.notBefore}` : "", t.gate ? `after \`${t.gate}\`` : "", t.series && t.spacingDays ? `every ≥${t.spacingDays} days` : ""].filter(Boolean).join(", ");
     out += `- ${link(t)}${diff(t)} · ${t.estMin} min${extra ? ` · _${extra}_` : ""}${t.note && t.kind === "problem" ? ` · ${t.note}` : ""}\n`;
+    for (const q of t.questions ?? []) out += `  - ${q}\n`;
   }
 }
 writeFileSync("SYLLABUS.md", out);

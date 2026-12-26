@@ -2,7 +2,8 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { addDays, formatDay, formatMinutes } from "@/lib/dates";
 import { dayStats, ensureDayPlan, getDayPlan, isItemDone, loadState } from "@/lib/state";
-import { projectReadiness, streak } from "@/lib/planner";
+import { planFocus, projectReadiness, streak, weekFocus } from "@/lib/planner";
+import { FocusSwitch } from "@/components/FocusSwitch";
 import { TaskRow } from "@/components/TaskRow";
 import { Heatmap, Legend, ProgressBar, Stat, STATUS_STYLE, BUCKET_STYLE } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -49,6 +50,11 @@ export default async function TodayPage() {
   const ready = readiness.readyDate;
   const vs = readiness.daysVsTarget ?? 0;
   const partner = hasPartner(st.settings);
+
+  const week = weekFocus(st, today);
+  // A pick made today rebuilt the list. Otherwise the stored list says what today is about (null = mixed).
+  const focus = st.settings.focusPicks[today] ?? planFocus(plan);
+  const sdLeft = st.tasks.some((t) => t.bucket === "sd" && !st.done.has(t.id));
 
   return (
     <main className="space-y-8">
@@ -97,6 +103,8 @@ export default async function TodayPage() {
         </p>
       )}
 
+      {override?.status !== "off" && <FocusSwitch date={today} focus={focus} week={week} sdLeft={sdLeft} />}
+
       <section className="flex flex-wrap items-start gap-2">
         {override ? (
           <form action={clearDayAction}>
@@ -133,10 +141,20 @@ export default async function TodayPage() {
           </details>
         )}
         {override?.status !== "off" && (
-          <form action={addMoreAction} className="flex items-center gap-2">
-            <input type="hidden" name="minutes" value={45} />
-            <SubmitButton className="btn">+45 min of work</SubmitButton>
-          </form>
+          <>
+            <form action={addMoreAction}>
+              <input type="hidden" name="minutes" value={45} />
+              <input type="hidden" name="focus" value="dsa" />
+              <SubmitButton className="btn">+45 min DSA</SubmitButton>
+            </form>
+            {sdLeft && (
+              <form action={addMoreAction}>
+                <input type="hidden" name="minutes" value={45} />
+                <input type="hidden" name="focus" value="sd" />
+                <SubmitButton className="btn">+45 min system design</SubmitButton>
+              </form>
+            )}
+          </>
         )}
         <form action={replanToday}>
           <SubmitButton className="btn text-mute" title="Rebuild today's list (keeps what you've done)">

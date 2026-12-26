@@ -1,7 +1,8 @@
 import type { Settings, Weekday, Allocation } from "./types";
 
+// Split of a DSA day. System design days are 100% system design.
 const wkday: Allocation = { dsa: 0.75, rev: 0.25, sd: 0, extra: 0 };
-const sdDay: Allocation = { dsa: 0.5, rev: 0.2, sd: 0.3, extra: 0 };
+const wkend: Allocation = { dsa: 0.45, rev: 0.2, sd: 0, extra: 0.35 };
 
 export const DEFAULT_SETTINGS: Settings = {
   ownerName: "Anubhav",
@@ -14,13 +15,16 @@ export const DEFAULT_SETTINGS: Settings = {
   capacity: { mon: 120, tue: 120, wed: 120, thu: 120, fri: 120, sat: 210, sun: 210 },
   allocation: {
     mon: wkday,
-    tue: sdDay,
+    tue: wkday,
     wed: wkday,
-    thu: sdDay,
+    thu: wkday,
     fri: { dsa: 0.55, rev: 0.15, sd: 0, extra: 0.3 },
-    sat: { dsa: 0.4, rev: 0.1, sd: 0.35, extra: 0.15 },
-    sun: { dsa: 0.35, rev: 0.1, sd: 0.3, extra: 0.25 },
+    sat: wkend,
+    sun: wkend,
   },
+  sdDays: ["wed", "sat"],
+  sdMinPerWeek: 2,
+  focusPicks: {},
   includeAiVideos: false,
   missThreshold: 0.4,
   partialThreshold: 0.8,

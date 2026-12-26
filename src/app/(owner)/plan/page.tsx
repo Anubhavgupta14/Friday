@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { formatDay, formatMinutes } from "@/lib/dates";
 import { ensureDayPlan, loadState } from "@/lib/state";
-import { planRange } from "@/lib/planner";
+import { planFocus, planRange } from "@/lib/planner";
 import { BUCKET_STYLE, Diff, ProgressBar } from "@/components/ui";
+import { FocusToggle } from "@/components/FocusSwitch";
 import { SubmitButton } from "@/components/SubmitButton";
 import { tutorHref } from "@/components/TaskRow";
 import { addCustomAction, completeTask, deleteCustomAction, importProgressAction, undoTask } from "@/app/actions";
+import { GS_PLAYLIST } from "@/data/system-design";
 import type { Task } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -41,10 +43,12 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
         <div className="eyebrow">Next two weeks</div>
         <h1 className="mt-2 text-3xl font-bold tracking-tight">The plan adapts as you go</h1>
         <p className="mt-2 max-w-2xl text-soft">
-          Only today is fixed. Every other day is recalculated from what&apos;s still undone, so a missed day just pushes everything back, and finishing early pulls work forward.
+          Only today is fixed. Every other day is recalculated from what&apos;s still undone, so a missed day just pushes everything back, and finishing early pulls work forward. Each day is all DSA or all system design, with at least {st.settings.sdMinPerWeek} system design days a week.
         </p>
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          {days.map((d) => (
+          {days.map((d) => {
+            const focus = d.date === st.today ? st.settings.focusPicks[d.date] ?? planFocus(d) : d.focus;
+            return (
             <div key={d.date} className={`card p-3 ${d.date === st.today ? "border-pink/50" : ""}`}>
               <div className="flex items-baseline justify-between">
                 <span className="font-semibold">
@@ -52,6 +56,14 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
                 </span>
                 <span className="meta">{d.capacityMin ? `${formatMinutes(d.plannedMin)} / ${formatMinutes(d.capacityMin)}` : "off"}</span>
               </div>
+              {d.capacityMin > 0 && focus && (
+                <div className="mt-1 flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold" style={{ color: BUCKET_STYLE[focus].color }}>
+                    {BUCKET_STYLE[focus].label}
+                  </span>
+                  <FocusToggle date={d.date} focus={focus} />
+                </div>
+              )}
               <ul className="mt-2 space-y-1">
                 {d.items.map((i) => (
                   <li key={i.taskId} className="flex gap-2 text-[13px] leading-snug">
@@ -59,10 +71,11 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
                     <span className="text-soft">{i.title}</span>
                   </li>
                 ))}
-                {d.capacityMin > 0 && d.date !== st.today && <li className="meta text-[11px]">+ revisions that come due</li>}
+                {d.capacityMin > 0 && d.date !== st.today && focus === "dsa" && <li className="meta text-[11px]">+ revisions that come due</li>}
               </ul>
             </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
@@ -104,6 +117,15 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
           ))}
         </div>
         {tab === "ai" && <p className="mt-3 text-sm text-mute">These are the AI-engineering videos from the sheet. They&apos;re skipped by default since you already build RAG and agents at work. Turn them on in Settings if you want them scheduled.</p>}
+        {tab === "sd" && (
+          <p className="mt-3 max-w-2xl text-sm text-mute">
+            Follows{" "}
+            <a className="underline" href={GS_PLAYLIST} target="_blank" rel="noreferrer">
+              Gaurav Sen&apos;s System Design Playlist
+            </a>
+            . Each session is his video, extra reading on what it skips, and interview questions. Full designs start once you&apos;ve seen the pieces they need.
+          </p>
+        )}
         <div className="mt-4 space-y-2">
           {modules.length === 0 && <p className="text-mute">Nothing here yet.</p>}
           {modules.map((m) => {
@@ -143,6 +165,16 @@ export default async function PlanPage({ searchParams }: { searchParams: Promise
                             </a>
                           ) : (
                             t.title
+                          )}
+                          {t.questions && (
+                            <details className="mt-1 text-[13px] text-mute">
+                              <summary className="cursor-pointer">{t.questions.length} questions</summary>
+                              <ol className="mt-1 list-decimal space-y-1 pl-5">
+                                {t.questions.map((q) => (
+                                  <li key={q}>{q}</li>
+                                ))}
+                              </ol>
+                            </details>
                           )}
                         </span>
                         <Diff d={t.difficulty} />

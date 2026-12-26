@@ -27,6 +27,7 @@ const PLACEHOLDER: Record<string, string> = {
   debug: "Report the bugs you found (line + why + fix)…",
   gl: "Answer in STAR…",
   design: "Describe your design…",
+  quiz: "Your answer, in your own words…",
   chat: "Ask anything about this topic…",
 };
 
